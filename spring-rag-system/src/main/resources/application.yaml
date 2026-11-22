@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: spring-rag-system
+
+  datasource:
+    url: jdbc:sqlite:rag.db
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 5
+      connection-init-sql: PRAGMA foreign_keys=ON
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      separator: "@@"
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.example.rag: INFO
+
+rag:
+  embedding:
+    api-key: ${OPENAI_API_KEY}
+    model: text-embedding-3-small
+    dimensions: 1536
