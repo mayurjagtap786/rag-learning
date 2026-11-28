@@ -1,7 +1,5 @@
-
 package com.example.rag.repository;
 
-import com.example.rag.service.VectorUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -18,10 +16,8 @@ public class VectorRepository {
 
     public void saveEmbedding(
             Long chunkId,
-            float[] embedding,
+            byte[] embedding,
             String model) {
-
-        byte[] blob = VectorUtils.toBlob(embedding);
 
         String sql = """
             UPDATE document_chunks
@@ -33,7 +29,7 @@ public class VectorRepository {
 
         int updated = jdbcTemplate.update(
                 sql,
-                blob,
+                embedding,
                 model,
                 embedding.length,
                 chunkId

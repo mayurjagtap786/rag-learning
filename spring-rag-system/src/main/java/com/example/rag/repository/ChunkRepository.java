@@ -5,6 +5,7 @@ import com.example.rag.entity.DocumentChunk;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -75,5 +76,33 @@ public class ChunkRepository {
 
                 documentId
         );
+    }
+    public void deleteChunkByDocumentId(String documentId){
+        String sql = """
+                DELETE FROM document_chunks
+                WHERE document_id= ?
+                """;
+
+        jdbcTemplate.update(sql,documentId);
+    }
+
+    public void saveChunks(String documentId,List<String> chunks){
+        String sql = """
+                INSERT INTO document_chunks
+                (document_id,chunk_index,content)
+                VALUES(?,?,?)
+                """;
+        List<Object[]> batchArgs = new ArrayList<>();
+
+        for(int i=0; i< chunks.size();i++){
+            batchArgs.add(new Object[]{
+               documentId,
+               i,
+               chunks.get(i)
+            });
+        }
+        if(!batchArgs.isEmpty()){
+            jdbcTemplate.batchUpdate(sql,batchArgs);
+        }
     }
 }

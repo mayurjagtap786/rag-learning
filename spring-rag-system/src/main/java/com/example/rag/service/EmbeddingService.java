@@ -105,4 +105,30 @@ public class EmbeddingService {
     public int getDimensions() {
         return dimensions;
     }
+
+    public static double cosineSimilarity(float[] vectorA, float[] vectorB){
+
+        if(vectorA.length != vectorB.length){
+            throw new IllegalArgumentException("vector dimensions must match");
+        }
+        // The dot product is simply a calculation that measures how much two vectors align
+        double dotProduct=0.0;
+        // The magnitude of a vector is its length, or how far it stretches from the origin (0, 0).
+        double magnitudeA=0.0;
+        double magnitudeB=0.0;
+
+        for(int i=0; i<vectorA.length; i++){
+
+            dotProduct += vectorA[i] * vectorB[i];
+
+            magnitudeA += vectorA[i] * vectorB[i];
+
+            magnitudeB += vectorA[i] * vectorB[i];
+        }
+
+        if(magnitudeA == 0 || magnitudeB == 0){
+            return 0.0;
+        }
+        return dotProduct / (Math.sqrt(magnitudeA) * Math.sqrt(magnitudeB));
+    }
 }

@@ -16,9 +16,7 @@ public class EmbeddingController {
 
     @PostMapping("/index")
     public String indexEmbeddings() {
-
         int count = indexingService.indexMissingEmbeddings();
-
         return count + " embeddings generated successfully";
     }
 }

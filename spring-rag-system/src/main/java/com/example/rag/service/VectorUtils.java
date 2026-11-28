@@ -36,8 +36,7 @@ public final class VectorUtils {
             return 0.0;
         }
 
-        return dotProduct /
-                (Math.sqrt(normA) * Math.sqrt(normB));
+        return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
     }
 
     public static byte[] toBlob(float[] vector) {

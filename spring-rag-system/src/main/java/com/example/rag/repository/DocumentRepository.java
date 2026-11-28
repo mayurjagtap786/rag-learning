@@ -41,6 +41,11 @@ public class DocumentRepository {
                 checksum
             )
             VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(document_id)
+            DO UPDATE SET 
+                description = excluded.description,
+                mime_type = excluded.mime_type,
+                content = excluded.content
             """;
 
         jdbcTemplate.update(

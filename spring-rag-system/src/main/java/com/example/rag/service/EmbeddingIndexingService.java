@@ -1,8 +1,10 @@
 package com.example.rag.service;
 
+import com.example.rag.embedding.EmbeddingUtils;
 import com.example.rag.repository.VectorRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -28,12 +30,17 @@ public class EmbeddingIndexingService {
 
         for (VectorRepository.VectorRow chunk : chunks) {
 
-            float[] embedding =
-                    embeddingService.generateEmbedding(chunk.content());
+            float[] vector = embeddingService.generateEmbedding(chunk.content());
+
+            System.out.println("Embeddings ::"+ Arrays.toString(vector));
+
+            byte[] embeddingBytes = EmbeddingUtils.toBytes(vector);
+
+            System.out.println("Embedding Bytes ::"+ Arrays.toString(embeddingBytes));
 
             vectorRepository.saveEmbedding(
                     chunk.chunkId(),
-                    embedding,
+                    embeddingBytes,
                     "text-embedding-3-small"
             );
 

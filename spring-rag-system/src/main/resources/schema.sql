@@ -33,10 +33,10 @@ CREATE TABLE IF NOT EXISTS document_chunks (
 -- ==========================================
 
 CREATE INDEX IF NOT EXISTS idx_chunks_document_id
-    ON document_chunks(document_id);
+    ON document_chunks(document_id)@@
 
 CREATE INDEX IF NOT EXISTS idx_chunks_embedding_model
-    ON document_chunks(embedding_model);
+    ON document_chunks(embedding_model)@@
 
 -- ==========================================
 -- 4. FULL TEXT SEARCH
@@ -47,7 +47,7 @@ USING fts5(
     document_id UNINDEXED,
     content,
     tokenize = 'unicode61'
-);
+)@@
 
 -- ==========================================
 -- 5. FTS INSERT TRIGGER
@@ -68,7 +68,7 @@ VALUES (
            NEW.document_id,
            NEW.content
        );
-END;
+END@@
 
 
 -- ==========================================
@@ -95,7 +95,7 @@ VALUES (
            NEW.content
        );
 
-END;
+END@@
 
 
 -- ==========================================
@@ -109,4 +109,4 @@ BEGIN
 DELETE FROM documents_fts
 WHERE rowid = OLD.id;
 
-END;
+END@@
