@@ -121,9 +121,9 @@ public class EmbeddingService {
 
             dotProduct += vectorA[i] * vectorB[i];
 
-            magnitudeA += vectorA[i] * vectorB[i];
+            magnitudeA += vectorA[i] * vectorA[i];
 
-            magnitudeB += vectorA[i] * vectorB[i];
+            magnitudeB += vectorB[i] * vectorB[i];
         }
 
         if(magnitudeA == 0 || magnitudeB == 0){

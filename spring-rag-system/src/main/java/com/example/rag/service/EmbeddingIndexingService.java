@@ -41,7 +41,8 @@ public class EmbeddingIndexingService {
             vectorRepository.saveEmbedding(
                     chunk.chunkId(),
                     embeddingBytes,
-                    "text-embedding-3-small"
+                    "text-embedding-3-small",
+                    vector.length
             );
 
             indexedCount++;

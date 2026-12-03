@@ -1,8 +1,13 @@
 package com.example.rag.ingestion;
 
 import com.example.rag.chunking.FixedSizeChunker;
+import com.example.rag.chunking.MarkdownParser;
 import com.example.rag.embedding.EmbeddingUtils;
 import com.example.rag.entity.Document;
+import com.example.rag.entity.DocumentChunk;
+import com.example.rag.model.Chunk;
+import com.example.rag.model.Section;
+import com.example.rag.repository.ChunkRepository;
 import com.example.rag.repository.DocumentRepository;
 import com.example.rag.repository.VectorRepository;
 import com.example.rag.service.ChunkPersistenceService;
@@ -17,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -31,13 +37,17 @@ public class DocumentIngestionRunner implements CommandLineRunner {
     private final ChunkPersistenceService chunkPersistenceService;
     private final EmbeddingService embeddingService;
     private final VectorRepository vectorRepository;
+    private final MarkdownParser markdownParser;
+    private final ChunkRepository chunkRepository;
 
-    public DocumentIngestionRunner(DocumentRepository documentRepository, FixedSizeChunker fixedSizeChunker, ChunkPersistenceService chunkPersistenceService, EmbeddingService embeddingService, VectorRepository vectorRepository){
+    public DocumentIngestionRunner(DocumentRepository documentRepository, FixedSizeChunker fixedSizeChunker, ChunkPersistenceService chunkPersistenceService, EmbeddingService embeddingService, VectorRepository vectorRepository, MarkdownParser markdownParser, ChunkRepository chunkRepository){
         this.documentRepository = documentRepository;
         this.fixedSizeChunker = fixedSizeChunker;
         this.chunkPersistenceService = chunkPersistenceService;
         this.embeddingService = embeddingService;
         this.vectorRepository = vectorRepository;
+        this.markdownParser = markdownParser;
+        this.chunkRepository = chunkRepository;
     }
 
     @Override
@@ -68,7 +78,7 @@ public class DocumentIngestionRunner implements CommandLineRunner {
             log.info("File Name: {}",fileName);
             log.info("Path: {}",path);
             log.info("Content");
-            log.info(content);
+            //log.info(content);
 
             String documentId = Path.of("documents")
                     .toAbsolutePath()
@@ -87,10 +97,43 @@ public class DocumentIngestionRunner implements CommandLineRunner {
             documentRepository.save(document);
 
             // create chunks
-            List<String> chunks = fixedSizeChunker.chunkDocument(content);
+            //List<String> chunks = fixedSizeChunker.chunkDocument(content);
+
+            List<Section> sections = markdownParser.extractSection(content);
+            //System.out.println("Total sections :"+sections.size());
+
+                List<Chunk> chunks = fixedSizeChunker.chunkDocument(sections,documentId);
+
+                for(Chunk chunk: chunks){
+                    long count = 1L;
+                    DocumentChunk documentChunk = new DocumentChunk(
+                            count,
+                            chunk.documentId(),
+                            chunk.chunkIndex(),
+                            chunk.content(),
+                            chunk.content().split("\\s+").length,
+                            null,null,null,null,null
+                    );
+                    Long chunkId =  chunkRepository.save(documentChunk);
+
+                    String embeddingText = buildEmbeddingText(chunk);
+
+                    float[] vector = embeddingService.generateEmbedding(embeddingText);
+                    byte[] embeddingBytes = EmbeddingUtils.toBytes(vector);
+
+                    vectorRepository.saveEmbedding(chunkId,embeddingBytes,"text-embedding-3",vector.length);
+
+                    System.out.println("Chunk Index:"+ chunk.chunkIndex());
+                    System.out.println("Vector Lenngth: "+vector.length);
+
+                    count++;
+                }
+
+
+
 
             // save chunks
-            chunkPersistenceService.replaceChunk(documentId, chunks);
+            //chunkPersistenceService.replaceChunk(documentId, chunks);
 
             //  save embeddings
 //            float[] vector = new float[0];
@@ -102,5 +145,9 @@ public class DocumentIngestionRunner implements CommandLineRunner {
             log.error("Exception occurred while reading documents {}", ioException.getMessage());
             ioException.printStackTrace();
         }
+    }
+
+    private String buildEmbeddingText(Chunk chunk){
+        return chunk.heading() + "\n\n" + chunk.content();
     }
 }

@@ -3,8 +3,12 @@ package com.example.rag.repository;
 
 import com.example.rag.entity.DocumentChunk;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,33 +21,42 @@ public class ChunkRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void save(DocumentChunk chunk) {
+    public Long save(DocumentChunk chunk) {
 
         String sql = """
-            INSERT INTO document_chunks (
-                document_id,
-                chunk_index,
-                content,
-                token_count,
-                embedding,
-                embedding_model,
-                embedding_dimension,
-                metadata
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """;
+        INSERT INTO document_chunks (
+            document_id,
+            chunk_index,
+            content,
+            token_count,
+            metadata
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """;
 
-        jdbcTemplate.update(
-                sql,
-                chunk.documentId(),
-                chunk.chunkIndex(),
-                chunk.content(),
-                chunk.tokenCount(),
-                chunk.embedding(),
-                chunk.embeddingModel(),
-                chunk.embeddingDimension(),
-                chunk.metadata()
-        );
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    sql, Statement.RETURN_GENERATED_KEYS
+            );
+
+            ps.setObject(1, chunk.documentId());
+            ps.setObject(2, chunk.chunkIndex());
+            ps.setObject(3, chunk.content());
+            ps.setObject(4, chunk.tokenCount());
+            ps.setObject(5, chunk.metadata());
+
+            return ps;
+        }, keyHolder);
+
+        Number key = keyHolder.getKey();
+
+        if (key == null) {
+            throw new IllegalStateException("Failed to generate chunk ID");
+        }
+
+        return key.longValue();
     }
 
     public List<DocumentChunk> findByDocumentId(
