@@ -1,7 +1,7 @@
 
 package com.example.rag.repository;
 
-import com.example.rag.entity.Document;
+import com.example.rag.records.Document;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;

@@ -1,16 +1,16 @@
 package com.example.rag.ingestion;
 
 import com.example.rag.chunking.FixedSizeChunker;
-import com.example.rag.chunking.MarkdownParser;
+import com.example.rag.parser.MarkdownParser;
 import com.example.rag.embedding.EmbeddingUtils;
-import com.example.rag.entity.Document;
-import com.example.rag.entity.DocumentChunk;
-import com.example.rag.model.Chunk;
-import com.example.rag.model.Section;
-import com.example.rag.repository.ChunkRepository;
+import com.example.rag.records.Document;
+import com.example.rag.chunking.DocumentChunk;
+import com.example.rag.chunking.Chunk;
+import com.example.rag.records.Section;
+import com.example.rag.chunking.ChunkRepository;
 import com.example.rag.repository.DocumentRepository;
 import com.example.rag.repository.VectorRepository;
-import com.example.rag.service.ChunkPersistenceService;
+import com.example.rag.chunking.ChunkPersistenceService;
 import com.example.rag.service.EmbeddingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,19 +22,17 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-@Component
+//@Component
 public class DocumentIngestionRunner implements CommandLineRunner {
 
     private final Logger log = LoggerFactory.getLogger(DocumentIngestionRunner.class);
 
     private final DocumentRepository documentRepository;
     private final FixedSizeChunker fixedSizeChunker;
-    private final ChunkPersistenceService chunkPersistenceService;
     private final EmbeddingService embeddingService;
     private final VectorRepository vectorRepository;
     private final MarkdownParser markdownParser;
@@ -43,7 +41,6 @@ public class DocumentIngestionRunner implements CommandLineRunner {
     public DocumentIngestionRunner(DocumentRepository documentRepository, FixedSizeChunker fixedSizeChunker, ChunkPersistenceService chunkPersistenceService, EmbeddingService embeddingService, VectorRepository vectorRepository, MarkdownParser markdownParser, ChunkRepository chunkRepository){
         this.documentRepository = documentRepository;
         this.fixedSizeChunker = fixedSizeChunker;
-        this.chunkPersistenceService = chunkPersistenceService;
         this.embeddingService = embeddingService;
         this.vectorRepository = vectorRepository;
         this.markdownParser = markdownParser;
@@ -93,7 +90,7 @@ public class DocumentIngestionRunner implements CommandLineRunner {
                 mimetype = "text/plain";
             }
             // Save documents
-            Document document = new Document(2L,documentId,fileName,mimetype,content,"",1, LocalDateTime.now().toString(),LocalDateTime.now().toString());
+            Document document = new Document(null,documentId,fileName,mimetype,content,"",1, LocalDateTime.now().toString(),LocalDateTime.now().toString());
             documentRepository.save(document);
 
             // create chunks
@@ -105,9 +102,12 @@ public class DocumentIngestionRunner implements CommandLineRunner {
                 List<Chunk> chunks = fixedSizeChunker.chunkDocument(sections,documentId);
 
                 for(Chunk chunk: chunks){
-                    long count = 1L;
+                    System.out.println(
+                            "Document ID: " + chunk.documentId()
+                                    + " | Chunk Index: " + chunk.chunkIndex()
+                    );
                     DocumentChunk documentChunk = new DocumentChunk(
-                            count,
+                            null,
                             chunk.documentId(),
                             chunk.chunkIndex(),
                             chunk.content(),
@@ -121,12 +121,11 @@ public class DocumentIngestionRunner implements CommandLineRunner {
                     float[] vector = embeddingService.generateEmbedding(embeddingText);
                     byte[] embeddingBytes = EmbeddingUtils.toBytes(vector);
 
-                    vectorRepository.saveEmbedding(chunkId,embeddingBytes,"text-embedding-3",vector.length);
+                    vectorRepository.saveEmbedding(chunkId,embeddingBytes,"text-embedding-3-small",vector.length);
 
                     System.out.println("Chunk Index:"+ chunk.chunkIndex());
                     System.out.println("Vector Lenngth: "+vector.length);
 
-                    count++;
                 }
 
 

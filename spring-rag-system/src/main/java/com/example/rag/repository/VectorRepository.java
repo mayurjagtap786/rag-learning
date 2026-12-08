@@ -1,6 +1,6 @@
 package com.example.rag.repository;
 
-import com.example.rag.entity.DocumentChunk;
+import com.example.rag.chunking.DocumentChunk;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -16,7 +16,7 @@ public class VectorRepository {
     }
 
     public void saveEmbedding(
-            Long chunkId,
+            Long chunkIndex,
             byte[] embedding,
             String model,
             int dimensions) {
@@ -26,7 +26,7 @@ public class VectorRepository {
             SET embedding = ?,
                 embedding_model = ?,
                 embedding_dimension = ?
-            WHERE id = ?
+            WHERE chunk_index = ?
             """;
 
         int updated = jdbcTemplate.update(
@@ -34,12 +34,12 @@ public class VectorRepository {
                 embedding,
                 model,
                 dimensions,
-                chunkId
+                chunkIndex
         );
 
         if (updated != 1) {
             throw new IllegalStateException(
-                    "Chunk not found: " + chunkId
+                    "Chunk not found: " + chunkIndex
             );
         }
     }
@@ -91,38 +91,27 @@ public class VectorRepository {
         );
     }
 
-    public List<DocumentChunk> findAllWithEmbeddings() {
+    public List<VectorRow> findAllWithEmbeddings() {
 
         String sql = """
         SELECT
             id,
-            document_id,
-            chunk_index,
-            content,
-            token_count,
-            embedding,
-            embedding_model,
-            embedding_dimension,
-            metadata,
-            created_at
+           document_id,
+           content,
+           embedding
         FROM document_chunks
         WHERE embedding IS NOT NULL
         """;
 
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
 
-            return new DocumentChunk(
-                    rs.getLong("id"),
-                    rs.getString("document_id"),
-                    rs.getInt("chunk_index"),
-                    rs.getString("content"),
-                    rs.getInt("token_count"),
-                    rs.getBytes("embedding"),
-                    rs.getString("embedding_model"),
-                    rs.getInt("embedding_dimension"),
-                    rs.getString("metadata"),
-                    rs.getString("created_at")
-            );
+            return  new VectorRow(
+                            rs.getLong("id"),
+                            rs.getString("document_id"),
+                            rs.getString("content"),
+                            rs.getBytes("embedding")
+                    );
+
         });
     }
 

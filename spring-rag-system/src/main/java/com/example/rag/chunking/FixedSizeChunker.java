@@ -1,8 +1,6 @@
 package com.example.rag.chunking;
 
-import com.example.rag.model.Chunk;
-import com.example.rag.model.ChunkData;
-import com.example.rag.model.Section;
+import com.example.rag.records.Section;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

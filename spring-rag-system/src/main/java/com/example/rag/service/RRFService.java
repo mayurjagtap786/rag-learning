@@ -1,8 +1,8 @@
 
 package com.example.rag.service;
 
-import com.example.rag.model.SearchResult;
-import com.example.rag.model.HybridSearchResult;
+import com.example.rag.records.SearchResult;
+import com.example.rag.records.HybridSearchResult;
 
 import org.springframework.stereotype.Service;
 

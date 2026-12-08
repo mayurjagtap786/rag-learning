@@ -1,7 +1,7 @@
 
 package com.example.rag.controller;
 
-import com.example.rag.model.HybridSearchResult;
+import com.example.rag.records.HybridSearchResult;
 import com.example.rag.service.HybridSearchService;
 
 import jakarta.validation.Valid;

@@ -1,10 +1,10 @@
 
 package com.example.rag.service;
 
-import com.example.rag.model.SearchResult;
+import com.example.rag.records.SearchResult;
 import com.example.rag.repository.VectorRepository;
 import com.example.rag.repository.VectorRepository.VectorRow;
-
+import com.example.rag.utils.VectorUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

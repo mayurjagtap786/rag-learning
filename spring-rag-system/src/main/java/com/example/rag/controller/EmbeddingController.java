@@ -1,6 +1,6 @@
 package com.example.rag.controller;
 
-import com.example.rag.entity.DocumentChunk;
+import com.example.rag.chunking.DocumentChunk;
 import com.example.rag.service.EmbeddingIndexingService;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,11 +23,11 @@ public class EmbeddingController {
         return count + " embeddings generated successfully";
     }
 
-    @GetMapping("/retrive")
-    public List<DocumentChunk> retrieDocumentChunk(){
-
-
-    }
+//    @GetMapping("/retrive")
+//    public List<DocumentChunk> retrieDocumentChunk(){
+//
+//
+//    }
 
 
 }
