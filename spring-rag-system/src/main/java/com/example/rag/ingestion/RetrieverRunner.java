@@ -2,9 +2,12 @@ package com.example.rag.ingestion;
 
 
 import com.example.rag.records.HybridSearchResult;
+import com.example.rag.records.ReRankerResponse;
+import com.example.rag.records.RerankerDtos;
 import com.example.rag.records.SearchResult;
 import com.example.rag.service.BM25SearchService;
 import com.example.rag.service.HybridSearchService;
+import com.example.rag.service.OpenAIRerankerService;
 import com.example.rag.service.VectorSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -24,6 +27,9 @@ public class RetrieverRunner implements CommandLineRunner {
     @Autowired
     private HybridSearchService hybridSearchService;
 
+    @Autowired
+    private OpenAIRerankerService openAIRerankerService;
+
     @Override
     public void run(String... args) throws Exception {
 
@@ -31,6 +37,7 @@ public class RetrieverRunner implements CommandLineRunner {
             String query = "When customer will get full refund?";
             List<SearchResult> results =
                     vectorSearchService.search(query, 3);
+        System.out.println("User Query:"+ query);
         System.out.println("----------------- Vector Search Result ------------------------");
             for (SearchResult result : results) {
                 System.out.println("Rank: " + result.rank());
@@ -65,6 +72,12 @@ public class RetrieverRunner implements CommandLineRunner {
 
         }
 
+        // ReRanker
+        List<SearchResult> reRankerSearchResult = openAIRerankerService.rerank(query,hybridSearchResults,3);
+        System.out.println(reRankerSearchResult);
+
     }
+
+
 
 }

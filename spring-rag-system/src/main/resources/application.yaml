@@ -27,6 +27,6 @@ rag:
     api-key: ${OPENAI_API_KEY}
     model: text-embedding-3-small
     dimensions: 1536
-  retanker:
+  reranker:
     api-key: ${OPENAI_API_KEY}
     model: gpt-4.1-mini

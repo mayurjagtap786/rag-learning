@@ -77,7 +77,7 @@ public class RRFService {
                                         candidate.bm25Score,
                                         candidate.vectorScore,
                                         candidate.rrfScore,
-                                        finalResults.size() + 1
+                                        finalResults.size()+1
                                 )
                         )
                 );

@@ -121,7 +121,7 @@ public class DocumentIngestionRunner implements CommandLineRunner {
                     float[] vector = embeddingService.generateEmbedding(embeddingText);
                     byte[] embeddingBytes = EmbeddingUtils.toBytes(vector);
 
-                    vectorRepository.saveEmbedding(chunkId,embeddingBytes,"text-embedding-3-small",vector.length);
+                    vectorRepository.saveEmbedding((long) chunk.chunkIndex(),embeddingBytes,"text-embedding-3-small",vector.length);
 
                     System.out.println("Chunk Index:"+ chunk.chunkIndex());
                     System.out.println("Vector Lenngth: "+vector.length);
